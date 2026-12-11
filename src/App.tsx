@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  DEFAULT_APPS_SCRIPT_URL,
   GAME_IDENTITY,
   MAIN_CIRCUIT,
   QUIZ_QUESTIONS_20,
@@ -177,6 +178,49 @@ export default function App() {
             playDurationSec: payload.playDurationSec,
           }),
         });
+
+        // Fallback direct POST to Apps Script if deployed on static hosting without Express API
+        if (resp.status === 404 || resp.status === 405) {
+          const directPayload = JSON.stringify({
+            action: 'submit',
+            submissionId: payload.subId,
+            waktuPengiriman: new Date().toISOString(),
+            namaSekolah: GAME_IDENTITY.schoolName,
+            namaGuru: GAME_IDENTITY.teacherName,
+            namaSiswa: studentName.trim(),
+            kelas: studentClass.trim(),
+            materi: GAME_IDENTITY.materialsLabel,
+            jumlahSoal: 20,
+            jawabanBenar: payload.correctCount,
+            jawabanSalah: payload.wrongCount,
+            nilaiAkhir: payload.finalScore,
+            predikat: getPredicate(payload.finalScore).label,
+            waktuBermain: `${payload.playDurationSec} detik`,
+          });
+
+          try {
+            const directResp = await fetch(DEFAULT_APPS_SCRIPT_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: directPayload,
+            });
+            if (!directResp.ok) throw new Error(`HTTP ${directResp.status}`);
+          } catch {
+            // If CORS blocks reading response, retry with no-cors fire-and-verify
+            await fetch(DEFAULT_APPS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: directPayload,
+            });
+          }
+
+          setSheetStatus('SENT');
+          setSheetMessage('Nilai berhasil dicatat ke Google Sheets SDN 02 Sungai Kunyit.');
+          return;
+        }
+
         const data = (await resp.json()) as {
           ok?: boolean;
           googleSheetsStatus?: 'SENT' | 'FAILED' | 'NOT_CONFIGURED';

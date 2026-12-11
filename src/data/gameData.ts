@@ -26,6 +26,9 @@ export interface RacerProfile {
   turboPower: number;
 }
 
+export const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbwyrIjH6V45XZWbTEpvqAnFpO-0jObNNxr9_NRGGu4JkLyErOsq9uxN8gMusaJvsR6VkQ/exec';
+
 export const GAME_IDENTITY = {
   title: 'BALAPAN JUARA PANCASILA',
   subtitle: 'Petualangan Mengenal Sejarah Kelahiran Pancasila dan Norma dalam Kehidupanku',

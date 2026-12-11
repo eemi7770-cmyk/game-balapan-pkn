@@ -12,7 +12,7 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const CONFIG_FILE = path.join(DATA_DIR, 'teacher-config.json');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
 const DEFAULT_APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbxHTcDKy82Si8iEjs9OxdN8wtVRFrukP3xHsPn7Na_fd2JZDVGG_njfEMxwNdbyp5ySZA/exec';
+  'https://script.google.com/macros/s/AKfycbwyrIjH6V45XZWbTEpvqAnFpO-0jObNNxr9_NRGGu4JkLyErOsq9uxN8gMusaJvsR6VkQ/exec';
 
 interface TeacherConfig {
   passcodeHash: string | null;
